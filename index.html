@@ -27,10 +27,26 @@
     }
     a:hover { background: #f7f8fa; border-color: #aeb4bf; transform: translateY(-1px); }
     .arrow { color: #858b96; font-size: 22px; font-weight: 400; }
+    .address-copy {
+      width: 100%; display: flex; flex-direction: column; align-items: flex-start;
+      gap: 9px; margin-top: 5px; padding: 19px 22px;
+      border: 1px solid #e2e4e8; border-radius: 13px; background: #fff;
+      color: #17191d; text-align: left; cursor: pointer; font: inherit;
+      transition: background .18s, border-color .18s, transform .18s;
+    }
+    .address-copy:hover { background: #f7f8fa; border-color: #aeb4bf; transform: translateY(-1px); }
+    .address-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 11px; }
+    .address-title { font-size: 17px; font-weight: 800; letter-spacing: -.4px; white-space: nowrap; }
+    .address-text { color: #737985; font-size: 13px; font-weight: 400; letter-spacing: -.2px; line-height: 1.5; }
+    .address-hint { color: #858b96; font-size: 12px; font-weight: 400; }
+    .address-copy:focus-visible { outline: 3px solid #aeb4bf; outline-offset: 3px; }
     @media (max-width: 420px) {
       main { padding: 34px 20px; }
       h1 { font-size: 25px; }
       a { min-height: 62px; padding: 0 17px; font-size: 15px; }
+      .address-copy { padding: 17px; }
+      .address-title { font-size: 15px; }
+      .address-text { font-size: 12px; }
     }
   </style>
 </head>
@@ -43,6 +59,40 @@
       <a href="https://blog.naver.com/plusminus000_/224484485241" target="_blank" rel="noopener noreferrer"><span>경부선, 영동선 이용</span><span class="arrow" aria-hidden="true">›</span></a>
       <a href="https://blog.naver.com/plusminus000_/224484494693" target="_blank" rel="noopener noreferrer"><span>호남선 이용</span><span class="arrow" aria-hidden="true">›</span></a>
     </nav>
+    <button class="address-copy" id="copyAddress" type="button" aria-label="한의원 주소 복사">
+      <span class="address-line">
+        <span class="address-title">한의원 주소</span>
+        <span class="address-text">서울 서초구 반포대로 306 우진빌딩 3층 302호</span>
+      </span>
+      <span class="address-hint" id="copyHint">버튼을 누르면 주소가 자동으로 복사됩니다</span>
+    </button>
   </main>
+  <script>
+    const address = '서울 서초구 반포대로 306 우진빌딩 3층 302호';
+    const copyButton = document.getElementById('copyAddress');
+    const copyHint = document.getElementById('copyHint');
+
+    copyButton.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(address);
+        } else {
+          const temporaryInput = document.createElement('textarea');
+          temporaryInput.value = address;
+          temporaryInput.setAttribute('readonly', '');
+          temporaryInput.style.position = 'fixed';
+          temporaryInput.style.opacity = '0';
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          const copied = document.execCommand('copy');
+          temporaryInput.remove();
+          if (!copied) throw new Error('Copy failed');
+        }
+        copyHint.textContent = '주소가 복사되었습니다.';
+      } catch (error) {
+        copyHint.textContent = '주소 복사에 실패했어요. 주소를 길게 눌러 복사해 주세요.';
+      }
+    });
+  </script>
 </body>
 </html>
